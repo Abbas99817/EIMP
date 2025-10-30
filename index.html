@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Selection </title>
+    <style>
+        /* Background styles */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: auto;
+            background: radial-gradient(circle at center, #0a192f, #0a1a2f, #061122);
+        }
+
+        #bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: -1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 40%, rgba(0,255,255,0.05), transparent 60%),
+                        radial-gradient(circle at 70% 70%, rgba(0,128,255,0.05), transparent 70%);
+            mix-blend-mode: lighten;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Your existing styles - unchanged */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: transparent; /* Changed from #f5f7fa to transparent */
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            position: relative;
+            z-index: 1;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        select, input {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+            width: 100%;
+        }
+        select:focus, input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        .select-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .select-container select {
+            flex: 1;
+        }
+        .number-input {
+            width: 80px;
+            text-align: center;
+        }
+        .conditional-section {
+            display: none;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #3498db;
+        }
+        .conditional-section.active {
+            display: block;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #submitBtn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        #submitBtn:hover {
+            background-color: #27ae60;
+        }
+        #resetBtn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        #resetBtn:hover {
+            background-color: #c0392b;
+        }
+        #manageBtn {
+            background-color: #3498db;
+            color: white;
+            margin-top: 10px;
+        }
+        #manageBtn:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        .result.active {
+            display: block;
+        }
+        .result h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .number-sequence {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 5px;
+            margin-top: 15px;
+            border: 1px dashed #3498db;
+        }
+        
+        .management-container {
+            max-width: 1000px;
+        }
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            border-left: 4px solid #3498db;
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .card-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .card-item:last-child {
+            border-bottom: none;
+        }
+        .item-name {
+            font-weight: 500;
+        }
+        .item-number {
+            background: #e8f4fc;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        .add-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .add-form h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .form-row input, .form-row select {
+            flex: 1;
+        }
+        #addItemBtn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        #addItemBtn:hover {
+            background-color: #27ae60;
+        }
+        #backBtn {
+            background-color: #7f8c8d;
+            color: white;
+        }
+        #backBtn:hover {
+            background-color: #636e72;
+        }
+        
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        
+        .error {
+            border-color: #e74c3c !important;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        .error-message.active {
+            display: block;
+        }
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .success-message.active {
+            display: block;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        .tab.active {
+            border-bottom-color: #3498db;
+            font-weight: 600;
+            color: #3498db;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        .reset-defaults-btn {
+            background-color: #f39c12;
+            color: white;
+            margin-top: 10px;
+        }
+        .reset-defaults-btn:hover {
+            background-color: #e67e22;
+        }
+        
+        @media (max-width: 768px) {
+            .select-container {
+                flex-direction: column;
+            }
+            .number-input {
+                width: 100%;
+            }
+            .buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .buttons button {
+                width: 100%;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background elements -->
+    <canvas id="bg"></canvas>
+    <div class="overlay"></div>
+    
+    <!-- Your existing content -->
+    <div id="selectionPage" class="page active">
+        <div class="container">
+            <h1>Product Selection </h1>
+            
+            <form id="productForm">
+                <div class="form-group">
+                    <label for="product">Select Product</label>
+                    <div class="select-container">
+                        <select id="product" name="product" required>
+                            <option value="">-- Select a Product --</option>
+                            <option value="A">Float Equipment</option>
+                            <option value="B">Centralizer</option>
+                            <option value="C">Product C</option>
+                            <option value="D">Product D</option>
+                        </select>
+                        <input type="text" id="productNumber" class="number-input" placeholder="001" readonly>
+                    </div>
+                    <div class="error-message" id="productError">Please select a product</div>
+                </div>
+                
+                <div class="form-group" id="productTypeGroup" style="display: none;">
+                    <label for="productType">Select Product Type</label>
+                    <div class="select-container">
+                        <select id="productType" name="productType" required>
+                            <option value="">-- Select Product Type --</option>
+                        </select>
+                        <input type="text" id="productTypeNumber" class="number-input" placeholder="001" readonly>
+                    </div>
+                    <div class="error-message" id="productTypeError">Please select a product type</div>
+                </div>
+                
+                <div class="form-group" id="selectionSizeGroup" style="display: none;">
+                    <label for="selectionSize">Selection Size</label>
+                    <div class="select-container">
+                        <select id="selectionSize" name="selectionSize" required>
+                            <option value="">-- Select Size --</option>
+                        </select>
+                        <input type="text" id="selectionSizeNumber" class="number-input" placeholder="001" readonly>
+                    </div>
+                    <div class="error-message" id="selectionSizeError">Please select a size</div>
+                </div>
+                
+                <div id="conditionalSectionA" class="conditional-section">
+                    <div class="form-group">
+                        <label for="materialGrade">Select Material Grade</label>
+                        <div class="select-container">
+                            <select id="materialGrade" name="materialGrade">
+                                <option value="">-- Select Material Grade --</option>
+                            </select>
+                            <input type="text" id="materialGradeNumber" class="number-input" placeholder="001" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="connection">Select Connection</label>
+                        <div class="select-container">
+                            <select id="connection" name="connection">
+                                <option value="">-- Select Connection --</option>
+                            </select>
+                            <input type="text" id="connectionNumber" class="number-input" placeholder="001" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productVariation">Product Variation</label>
+                        <div class="select-container">
+                            <select id="productVariation" name="productVariation">
+                                <option value="">-- Select Product Variation --</option>
+                            </select>
+                            <input type="text" id="productVariationNumber" class="number-input" placeholder="001" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="conditionalSectionB" class="conditional-section">
+                    <div class="form-group">
+                        <label for="productOD">Product OD</label>
+                        <div class="select-container">
+                            <select id="productOD" name="productOD">
+                                <option value="">-- Select Product OD --</option>
+                            </select>
+                            <input type="text" id="productODNumber" class="number-input" placeholder="001" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productVariationB">Product Variation</label>
+                        <div class="select-container">
+                            <select id="productVariationB" name="productVariationB">
+                                <option value="">-- Select Product Variation --</option>
+                            </select>
+                            <input type="text" id="productVariationBNumber" class="number-input" placeholder="001" readonly>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button type="button" id="resetBtn">Reset </button>
+                    <button type="button" id="submitBtn">Submit Selection</button>
+                </div>
+                <div style="text-align: center;">
+                    <button type="button" id="manageBtn">Feed Data</button>
+                    <button type="button" id="resetDefaultsBtn" class="reset-defaults-btn">Reset to Default Values</button>
+                </div>
+            </form>
+            
+            <div id="result" class="result">
+                <h3>Your Selection</h3>
+                <div id="resultContent"></div>
+                <div id="numberSequence" class="number-sequence"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="managementPage" class="page">
+        <div class="container management-container">
+            <h1>Product  Management</h1>
+            
+            <div class="success-message" id="managementSuccess"></div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="products">Products</div>
+                <div class="tab" data-tab="sizes">Sizes</div>
+                <div class="tab" data-tab="materials">Materials</div>
+                <div class="tab" data-tab="connections">Connections</div>
+                <div class="tab" data-tab="variations">Product Variations</div>
+                <div class="tab" data-tab="ods">Product ODs</div>
+            </div>
+            
+            <div id="productsTab" class="tab-content active">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>Product A</h3>
+                        <div id="productAList"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Product B</h3>
+                        <div id="productBList"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Product C</h3>
+                        <div id="productCList"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Product D</h3>
+                        <div id="productDList"></div>
+                    </div>
+                </div>
+                
+                <div class="add-form">
+                    <h3>Add New Product Item</h3>
+                    <div class="form-row">
+                        <select id="newProductCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="A">Product A</option>
+                            <option value="B">Product B</option>
+                            <option value="C">Product C</option>
+                            <option value="D">Product D</option>
+                        </select>
+                        <input type="text" id="newProductName" placeholder="Item Name" required>
+                        <input type="text" id="newProductNumber" placeholder="Number (e.g., 001)" required>
+                    </div>
+                    <div class="error-message" id="addProductError"></div>
+                    <button type="button" id="addProductBtn">Add Product Item</button>
+                </div>
+            </div>
+            
+            <div id="sizesTab" class="tab-content">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>Sizes</h3>
+                        <div id="sizesList"></div>
+                    </div>
+                </div>
+                
+                <div class="add-form">
+                    <h3>Add New Size</h3>
+                    <div class="form-row">
+                        <input type="text" id="newSizeName" placeholder="Size Name" required>
+                        <input type="text" id="newSizeNumber" placeholder="Number (e.g., 001)" required>
+                    </div>
+                    <div class="error-message" id="addSizeError"></div>
+                    <button type="button" id="addSizeBtn">Add Size</button>
+                </div>
+            </div>
+            
+            <div id="materialsTab" class="tab-content">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>Material Grades</h3>
+                        <div id="materialList"></div>
+                    </div>
+                </div>
+                
+                <div class="add-form">
+                    <h3>Add New Material</h3>
+                    <div class="form-row">
+                        <input type="text" id="newMaterialName" placeholder="Material Name" required>
+                        <input type="text" id="newMaterialNumber" placeholder="Number (e.g., 001)" required>
+                    </div>
+                    <div class="error-message" id="addMaterialError"></div>
+                    <button type="button" id="addMaterialBtn">Add Material</button>
+                </div>
+            </div>
+            
+            <div id="connectionsTab" class="tab-content">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>Connections</h3>
+                        <div id="connectionList"></div>
+                    </div>
+                </div>
+                
+                <div class="add-form">
+                    <h3>Add New Connection</h3>
+                    <div class="form-row">
+                        <input type="text" id="newConnectionName" placeholder="Connection Name" required>
+                        <input type="text" id="newConnectionNumber" placeholder="Number (e.g., 001)" required>
+                    </div>
+                    <div class="error-message" id="addConnectionError"></div>
+                    <button type="button" id="addConnectionBtn">Add Connection</button>
+                </div>
+            </div>
+            
+            <div id="variationsTab" class="tab-content">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>Product A Variations</h3>
+                        <div id="variationAList"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Product B Variations</h3>
+                        <div id="variationBList"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Product C Variations</h3>
+                        <div id="variationCList"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Product D Variations</h3>
+                        <div id="variationDList"></div>
+                    </div>
+                </div>
+                
+                <div class="add-form">
+                    <h3>Add New Product Variation</h3>
+                    <div class="form-row">
+                        <select id="newVariationCategory" required>
+                            <option value="">Select Product</option>
+                            <option value="A">Product A</option>
+                            <option value="B">Product B</option>
+                            <option value="C">Product C</option>
+                            <option value="D">Product D</option>
+                        </select>
+                        <input type="text" id="newVariationName" placeholder="Variation Name" required>
+                        <input type="text" id="newVariationNumber" placeholder="Number (e.g., 001)" required>
+                    </div>
+                    <div class="error-message" id="addVariationError"></div>
+                    <button type="button" id="addVariationBtn">Add Variation</button>
+                </div>
+            </div>
+            
+            <div id="odsTab" class="tab-content">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>Product ODs</h3>
+                        <div id="odList"></div>
+                    </div>
+                </div>
+                
+                <div class="add-form">
+                    <h3>Add New Product OD</h3>
+                    <div class="form-row">
+                        <input type="text" id="newODName" placeholder="OD Name" required>
+                        <input type="text" id="newODNumber" placeholder="Number (e.g., 001)" required>
+                    </div>
+                    <div class="error-message" id="addODError"></div>
+                    <button type="button" id="addODBtn">Add OD</button>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button type="button" id="backBtn">Back to Product selection</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Background animation script
+        const canvas = document.getElementById('bg');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Polygon {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.size = 20 + Math.random() * 40;
+                this.speed = 0.3 + Math.random() * 0.7;
+                this.angle = Math.random() * Math.PI * 2;
+                this.sides = 3 + Math.floor(Math.random() * 3); // triangle, square, pentagon
+                this.opacity = 0.05 + Math.random() * 0.15;
+                this.color = `rgba(${100 + Math.random()*100}, ${200 + Math.random()*55}, 255, ${this.opacity})`;
+                this.rotation = Math.random() * Math.PI;
+                this.rotSpeed = (Math.random() - 0.5) * 0.01;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.beginPath();
+                for (let i = 0; i < this.sides; i++) {
+                    const angle = (i / this.sides) * Math.PI * 2;
+                    const px = Math.cos(angle) * this.size;
+                    const py = Math.sin(angle) * this.size;
+                    ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 15;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.restore();
+
+                // movement
+                this.y -= this.speed;
+                this.rotation += this.rotSpeed;
+
+                if (this.y + this.size < 0) this.reset();
+            }
+        }
+
+        const polygons = [];
+        for (let i = 0; i < 70; i++) polygons.push(new Polygon());
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(10, 25, 47, 0.25)';
+            ctx.fillRect(0, 0, w, h);
+            polygons.forEach(p => p.draw());
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Your existing product selection script
+        // Default product data structure - MODIFIED WITH NEW VALUES
+        const defaultProductData = {
+            products: {
+                'A': [
+                    { name: 'Float Shoe SV 5k', number: '001' },
+                    { name: 'Float Shoe SV 10k', number: '002' },
+                      { name: 'Float Shoe DV 5k', number: '003' },
+                         { name: 'Float Shoe DV 10k', number: '004' },
+                         { name: 'Float Collar SV 5k', number: '005' },
+                         { name: 'Float Collar SV 10k', number: '006' },
+                         { name: 'Float Collar DV 5k', number: '007' },
+  { name: 'Float Collar DV 10k', number: '008' },
+  { name: 'Pilot Guide Shoe SV2', number: '037' },
+  { name: 'Pilot Guide Shoe DV2', number: '038' },
+  { name: 'Pilot Guide Shoe SV2 AutoFill', number: '046' },
+  { name: 'Pilot Guide Shoe DV2 AutoFill', number: '047' },
+  { name: 'Pilot Guide Shoe SV 5k', number: '048' },
+  { name: 'Pilot Guide Shoe SV 10k', number: '049' },
+  { name: 'Pilot Guide Shoe DV 5k', number: '050' },
+  { name: 'Pilot Guide Shoe DV 10k', number: '051' },
+  { name: 'Float Shoe SV2', number: '052' },
+  { name: 'Float Shoe DV2', number: '053' },
+  { name: 'Float Collar SV2', number: '054' },
+  { name: 'Float Collar DV2', number: '055' },
+  { name: 'Pilot Guide Shoe SV2', number: '056' },
+  { name: 'Pilot Guide Shoe DV2', number: '057' },
+
+  
+
+
+
+                    { name: 'Float Equipment Type 3', number: '002' },
+                    { name: 'Float Equipment Type 3', number: '003' }
+                ],
+                'B': [
+                    { name: 'Centralizer Type A', number: '001' },
+                    { name: 'Centralizer', number: '023' },
+  { name: 'Stop Collar', number: '024' },
+  { name: 'Expandolizer Sub', number: '025' },
+  { name: 'Cement Basket', number: '026' },
+  { name: 'Wellbore Scratcher', number: '027' },
+  { name: 'Cement Plug', number: '028' },
+  { name: 'Drill Pipe Centralizer', number: '040' },
+                    { name: 'Centralizer Type C', number: '003' }
+                ],
+                'C': [
+                    { name: 'Product C Type 1', number: '001' },
+                    { name: 'Product C Type 2', number: '002' },
+                    { name: 'Product C Type 3', number: '003' }
+                ],
+                'D': [
+                    { name: 'Product D Type 1', number: '001' },
+                    { name: 'Product D Type 2', number: '002' },
+                    { name: 'Product D Type 3', number: '003' }
+                ]
+            },
+            sizes: [
+                { name: '4.0"', number: '040' },
+                { name: '4.50"', number: '045' },
+                  { name: '5"', number: '050' },
+                { name: '6.625"', number: '066' },
+                { name: '7"', number: '070' },
+                  { name: '7.625"', number: '076' },
+                { name: '9.625"', number: '096' },
+                 { name: '9.875"', number: '098' },
+                  { name: '11.75"', number: '117' },
+                { name: '13.375"', number: '133' },
+                { name: '14"', number: '140' },   //
+                 { name: '14.150"', number: '140' },
+                  { name: '16"', number: '160' },
+                { name: '13.625"', number: '186' },
+
+
+                { name: 'Size 300', number: '003' }
+            ],
+            materials: [
+                { name: 'Steel Grade A', number: '001' },
+                { name: 'NOt Applicable ', number: '00' },
+                { name: 'L80', number: '01' },
+  { name: 'P110', number: '02' },
+  { name: 'C110', number: '03' },
+  { name: 'N80', number: '04' },
+  { name: 'T95', number: '05' },
+  { name: 'Q125', number: '06' },
+  { name: 'J55', number: '07' },
+  { name: 'K55', number: '08' },
+  { name: 'C90', number: '09' },
+  { name: 'X95', number: '10' },
+  { name: 'X42', number: '11' },
+  { name: 'X52', number: '12' },
+  { name: 'X56', number: '13' },
+  { name: 'X60', number: '14' },
+  { name: 'X65', number: '15' },
+  { name: 'X70', number: '16' },
+  { name: 'X80', number: '17' },
+  { name: '4140 80 KSI', number: '18' },
+                { name: 'Steel Grade C', number: '003' }
+            ],
+            connections: [
+                { name: 'Threaded Connection', number: '001' },
+                { name: 'Flanged Connection', number: '002' },
+                { name: 'Not Applicable', number: '00' },
+  { name: 'BTC', number: '01' },
+  { name: 'LTC', number: '02' },
+  { name: 'STC', number: '03' },
+  { name: 'New VAM', number: '04' },
+  { name: 'VAGT', number: '05' },
+  { name: 'VAM TOP', number: '06' },
+  { name: 'VAM TOP HC', number: '07' },
+  { name: 'VAM TOP HC-NA', number: '08' },
+  { name: 'VAM TOP HC-NB', number: '09' },
+  { name: 'VAM TOP HC-KA', number: '10' },
+  { name: 'VAM HTTC', number: '11' },
+  { name: 'VAM FJL', number: '12' },
+  { name: 'NK3SB / Tenaris 3SB', number: '13' },
+  { name: 'Tenaris Blue', number: '14' },
+  { name: 'Tenaris Blue Dopeless', number: '15' },
+  { name: 'Hydril 563', number: '16' },
+  { name: 'Tenaris Wedge 513', number: '17' },
+  { name: 'Big Omega', number: '18' },
+  { name: 'Tenaris ER', number: '19' },
+  { name: 'Butt Weld', number: '20' },
+  { name: 'JVLW', number: '21' },
+  { name: 'RL4S', number: '22' },
+  { name: 'SJWC', number: '23' },
+  { name: 'JVDD', number: '24' },
+  { name: 'R-Box', number: '25' },
+  { name: 'XLC-S', number: '26' },
+  { name: 'Hydril Blue Near Flush', number: '27' },
+  { name: 'TSH WEDGE 523®', number: '28' },
+  { name: 'VAM HTF-NR', number: '29' },
+  { name: 'VAM TOP®KB', number: '30' },
+  { name: 'VAM® 21', number: '31' },
+  { name: 'vam slij-3', number: '32' },
+  { name: 'TP-QR', number: '33' },
+  { name: 'TP-G4', number: '34' },
+  { name: 'JFELION', number: '35' },
+  { name: 'JFEBEAR', number: '36' },
+                { name: 'Welded Connection', number: '003' }
+            ],
+            variations: {
+                'A': [
+                    { name: 'Standard', number: '00' },
+  { name: 'Non-Rotating', number: '01' },
+  { name: 'Down-Jet', number: '02' },
+  { name: 'Up-Jet', number: '03' },
+  { name: 'Side-Jet', number: '04' },
+  { name: 'No Side Ports', number: '05' },
+  { name: 'Latch-In', number: '06' },
+  { name: 'Orifice', number: '07' },
+  { name: 'Ball Deflector', number: '08' },
+  { name: 'Stab-In', number: '09' },
+  { name: 'Ball Catcher', number: '10' },
+  { name: 'Heavy Duty', number: '11' },
+  { name: 'Non-Rotating SH Profile', number: '12' },
+  { name: 'Down-Jet with Ball Deflector', number: '13' },
+  { name: 'Stab-In / Latch-In', number: '14' },
+  { name: 'Ball Deflector and Orifice', number: '15' },
+  { name: 'Auto-Fill - Standard', number: '16' },
+  { name: 'Auto-Fill - Non-Rotating', number: '17' },
+  { name: 'Auto-Fill - Down-Jet', number: '18' },
+  { name: 'Auto-Fill - Up-Jet', number: '19' },
+  { name: 'Auto-Fill - Side-Jet', number: '20' },
+  { name: 'Auto-Fill - No Side Ports', number: '21' },
+  { name: 'Auto-Fill - Latch-In', number: '22' },
+  { name: 'Auto-Fill - Orifice', number: '23' },
+  { name: 'Auto-Fill - Ball Deflector', number: '24' },
+  { name: 'Auto-Fill - Stab-In', number: '25' },
+  { name: 'Auto-Fill - Ball Catcher', number: '26' },
+  { name: 'Auto-Fill - Heavy Duty', number: '27' },
+  { name: 'Auto-Fill - Non-Rotating SH Profile', number: '28' },
+  { name: 'Auto-Fill - Down-Jet with Ball Deflector', number: '29' },
+  { name: 'Auto-Fill - Stab-In / Latch-In', number: '30' },
+  { name: 'Auto-Fill - Ball Deflector and Orifice', number: '31' },
+  { name: 'O ring Seal', number: '32' },
+  { name: 'Concentric Nose', number: '33' },
+  { name: 'Eccentric Nose', number: '34' },
+  { name: 'Ball Catcher and Orifice', number: '35' },
+  { name: '35 ppf and Ball Catcher', number: '36' },
+  { name: 'Concentric Nose with Ball Catcher', number: '37' },
+  { name: 'Eccentric Nose with Ball Catcher', number: '38' },
+  { name: 'Stab-In with no ports', number: '39' },
+  { name: 'LRL Nose', number: '40' },
+                    
+                  
+                ],
+                'B': [
+                    
+                      { name: 'Bladerunner', number: '01' },
+  { name: 'Bladerunner LT', number: '02' },
+  { name: 'Bladerunner LD', number: '03' },
+  { name: 'Spirolizer', number: '04' },
+  { name: 'Econoglider', number: '05' },
+  { name: 'Composite', number: '06' },
+  { name: 'SS Single Piece', number: '07' },
+  { name: 'Hinged Bow Spring', number: '08' },
+  { name: 'Rigid/Positive', number: '09' }
+                   
+                ],
+                'C': [
+                    { name: 'Variation C1', number: '001' },
+                    { name: 'Variation C2', number: '002' },
+                    { name: 'Variation C3', number: '003' }
+                ],
+                'D': [
+                    { name: 'Variation D1', number: '001' },
+                    { name: 'Variation D2', number: '002' },
+                    { name: 'Variation D3', number: '003' }
+                ]
+            },
+            ods: [
+                { name: '(OD 8") Spirolizer Bladerunner', number: '0800' },
+                { name: 'OD ', number: '002' },
+                { name: 'OD 200mm', number: '003' }
+            ]
+        };
+
+        // Load product data from localStorage or use default
+        function loadProductData() {
+            // Always use default data for development
+            // Comment out the line below and uncomment the localStorage version for production
+            return defaultProductData;
+            
+            /* For production - uncomment this section
+            const savedData = localStorage.getItem('productData');
+            if (savedData) {
+                return JSON.parse(savedData);
+            } else {
+                // Save default data to localStorage
+                saveProductData(defaultProductData);
+                return defaultProductData;
+            }
+            */
+        }
+
+        // Save product data to localStorage
+        function saveProductData(data) {
+            // Only save if explicitly needed
+            // localStorage.setItem('productData', JSON.stringify(data));
+        }
+
+        // Reset to default values
+        function resetToDefaults() {
+            // Simply reload the page to get the default values from code
+            location.reload();
+        }
+
+        // Initialize productData with saved data or default
+        let productData = loadProductData();
+
+        // DOM elements
+        const productSelect = document.getElementById('product');
+        const productTypeGroup = document.getElementById('productTypeGroup');
+        const productTypeSelect = document.getElementById('productType');
+        const selectionSizeGroup = document.getElementById('selectionSizeGroup');
+        const selectionSizeSelect = document.getElementById('selectionSize');
+        const conditionalSectionA = document.getElementById('conditionalSectionA');
+        const conditionalSectionB = document.getElementById('conditionalSectionB');
+        const submitBtn = document.getElementById('submitBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const manageBtn = document.getElementById('manageBtn');
+        const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+        const resultDiv = document.getElementById('result');
+        const resultContent = document.getElementById('resultContent');
+        const numberSequence = document.getElementById('numberSequence');
+        
+        const backBtn = document.getElementById('backBtn');
+        const managementSuccess = document.getElementById('managementSuccess');
+        
+        const addProductBtn = document.getElementById('addProductBtn');
+        const addSizeBtn = document.getElementById('addSizeBtn');
+        const addMaterialBtn = document.getElementById('addMaterialBtn');
+        const addConnectionBtn = document.getElementById('addConnectionBtn');
+        const addVariationBtn = document.getElementById('addVariationBtn');
+        const addODBtn = document.getElementById('addODBtn');
+        
+        const selectionPage = document.getElementById('selectionPage');
+        const managementPage = document.getElementById('managementPage');
+        
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Initialize the application
+        function init() {
+            // Set up event listeners for selection page
+            productSelect.addEventListener('change', handleProductChange);
+            productTypeSelect.addEventListener('change', handleProductTypeChange);
+            selectionSizeSelect.addEventListener('change', handleSelectionSizeChange);
+            submitBtn.addEventListener('click', handleSubmit);
+            resetBtn.addEventListener('click', handleReset);
+            resetDefaultsBtn.addEventListener('click', resetToDefaults);
+            manageBtn.addEventListener('click', () => {
+                selectionPage.classList.remove('active');
+                managementPage.classList.add('active');
+                renderManagementPage();
+            });
+
+            // Set up event listeners for management page
+            backBtn.addEventListener('click', () => {
+                managementPage.classList.remove('active');
+                selectionPage.classList.add('active');
+                // Refresh the form dropdowns when returning from management page
+                refreshFormDropdowns();
+            });
+            
+            // Set up event listeners for add buttons
+            addProductBtn.addEventListener('click', addNewProduct);
+            addSizeBtn.addEventListener('click', addNewSize);
+            addMaterialBtn.addEventListener('click', addNewMaterial);
+            addConnectionBtn.addEventListener('click', addNewConnection);
+            addVariationBtn.addEventListener('click', addNewVariation);
+            addODBtn.addEventListener('click', addNewOD);
+            
+            // Set up tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Add event delegation for delete buttons
+            document.addEventListener('click', function(e) {
+                if (e.target && e.target.classList.contains('delete-btn')) {
+                    deleteItem(e.target);
+                }
+            });
+            
+            // Set up validation for number inputs to only allow numbers
+            setupNumberValidation();
+            
+            // Set up event listeners for conditional dropdowns
+            setupConditionalDropdownListeners();
+            
+            // Populate initial dropdowns
+            refreshFormDropdowns();
+        }
+
+        // Set up event listeners for conditional dropdowns
+        function setupConditionalDropdownListeners() {
+            // Material Grade
+            const materialGradeSelect = document.getElementById('materialGrade');
+            if (materialGradeSelect) {
+                materialGradeSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    const assignedNumber = selectedOption.getAttribute('data-number');
+                    if (assignedNumber) {
+                        document.getElementById('materialGradeNumber').value = assignedNumber;
+                    } else {
+                        document.getElementById('materialGradeNumber').value = '';
+                    }
+                });
+            }
+            
+            // Connection
+            const connectionSelect = document.getElementById('connection');
+            if (connectionSelect) {
+                connectionSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    const assignedNumber = selectedOption.getAttribute('data-number');
+                    if (assignedNumber) {
+                        document.getElementById('connectionNumber').value = assignedNumber;
+                    } else {
+                        document.getElementById('connectionNumber').value = '';
+                    }
+                });
+            }
+            
+            // Product Variation (for Product A)
+            const productVariationSelect = document.getElementById('productVariation');
+            if (productVariationSelect) {
+                productVariationSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    const assignedNumber = selectedOption.getAttribute('data-number');
+                    if (assignedNumber) {
+                        document.getElementById('productVariationNumber').value = assignedNumber;
+                    } else {
+                        document.getElementById('productVariationNumber').value = '';
+                    }
+                });
+            }
+            
+            // Product OD (for Product B)
+            const productODSelect = document.getElementById('productOD');
+            if (productODSelect) {
+                productODSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    const assignedNumber = selectedOption.getAttribute('data-number');
+                    if (assignedNumber) {
+                        document.getElementById('productODNumber').value = assignedNumber;
+                    } else {
+                        document.getElementById('productODNumber').value = '';
+                    }
+                });
+            }
+            
+            // Product Variation B (for Product B)
+            const productVariationBSelect = document.getElementById('productVariationB');
+            if (productVariationBSelect) {
+                productVariationBSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    const assignedNumber = selectedOption.getAttribute('data-number');
+                    if (assignedNumber) {
+                        document.getElementById('productVariationBNumber').value = assignedNumber;
+                    } else {
+                        document.getElementById('productVariationBNumber').value = '';
+                    }
+                });
+            }
+        }
+
+        // Refresh all form dropdowns with current data
+        function refreshFormDropdowns() {
+            updateProductTypeOptions();
+            updateSizeOptions();
+            updateDynamicDropdowns();
+        }
+
+        // Set up validation for number inputs to only allow numbers
+        function setupNumberValidation() {
+            const numberInputs = document.querySelectorAll('.number-input');
+            numberInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                });
+            });
+        }
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`${tabId}Tab`).classList.add('active');
+        }
+
+        // Update product type dropdown based on product data
+        function updateProductTypeOptions() {
+            productTypeSelect.innerHTML = '<option value="">-- Select Product Type --</option>';
+            
+            const selectedProduct = productSelect.value;
+            if (selectedProduct && productData.products[selectedProduct]) {
+                productData.products[selectedProduct].forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.name;
+                    option.textContent = item.name;
+                    option.setAttribute('data-number', item.number);
+                    productTypeSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Update size dropdown based on product data
+        function updateSizeOptions() {
+            selectionSizeSelect.innerHTML = '<option value="">-- Select Size --</option>';
+            
+            productData.sizes.forEach(size => {
+                const option = document.createElement('option');
+                option.value = size.name;
+                option.textContent = size.name;
+                option.setAttribute('data-number', size.number);
+                selectionSizeSelect.appendChild(option);
+            });
+        }
+
+        // Update all dynamic dropdowns in the form
+        function updateDynamicDropdowns() {
+            // Update material dropdown
+            const materialSelect = document.getElementById('materialGrade');
+            materialSelect.innerHTML = '<option value="">-- Select Material Grade --</option>';
+            productData.materials.forEach(material => {
+                const option = document.createElement('option');
+                option.value = material.name;
+                option.textContent = material.name;
+                option.setAttribute('data-number', material.number);
+                materialSelect.appendChild(option);
+            });
+            
+            // Update connection dropdown
+            const connectionSelect = document.getElementById('connection');
+            connectionSelect.innerHTML = '<option value="">-- Select Connection --</option>';
+            productData.connections.forEach(connection => {
+                const option = document.createElement('option');
+                option.value = connection.name;
+                option.textContent = connection.name;
+                option.setAttribute('data-number', connection.number);
+                connectionSelect.appendChild(option);
+            });
+            
+            // Update variation dropdown for Product A
+            const variationSelectA = document.getElementById('productVariation');
+            variationSelectA.innerHTML = '<option value="">-- Select Product Variation --</option>';
+            const selectedProduct = productSelect.value;
+            if (selectedProduct && productData.variations[selectedProduct]) {
+                productData.variations[selectedProduct].forEach(variation => {
+                    const option = document.createElement('option');
+                    option.value = variation.name;
+                    option.textContent = variation.name;
+                    option.setAttribute('data-number', variation.number);
+                    variationSelectA.appendChild(option);
+                });
+            }
+            
+            // Update OD dropdown for Product B
+            const odSelect = document.getElementById('productOD');
+            odSelect.innerHTML = '<option value="">-- Select Product OD --</option>';
+            productData.ods.forEach(od => {
+                const option = document.createElement('option');
+                option.value = od.name;
+                option.textContent = od.name;
+                option.setAttribute('data-number', od.number);
+                odSelect.appendChild(option);
+            });
+            
+            // Update variation dropdown for Product B
+            const variationSelectB = document.getElementById('productVariationB');
+            variationSelectB.innerHTML = '<option value="">-- Select Product Variation --</option>';
+            if (selectedProduct && productData.variations[selectedProduct]) {
+                productData.variations[selectedProduct].forEach(variation => {
+                    const option = document.createElement('option');
+                    option.value = variation.name;
+                    option.textContent = variation.name;
+                    option.setAttribute('data-number', variation.number);
+                    variationSelectB.appendChild(option);
+                });
+            }
+        }
+
+        // Handle product selection change
+        function handleProductChange() {
+            const selectedProduct = productSelect.value;
+            
+            productTypeSelect.innerHTML = '<option value="">-- Select Product Type --</option>';
+            productTypeGroup.style.display = 'none';
+            
+            conditionalSectionA.classList.remove('active');
+            conditionalSectionB.classList.remove('active');
+            selectionSizeGroup.style.display = 'none';
+            
+            clearErrors();
+            
+            if (selectedProduct) {
+                productTypeGroup.style.display = 'block';
+                updateProductTypeOptions();
+                updateDynamicDropdowns();
+                
+                // Set product number based on selection
+                const productOption = productSelect.options[productSelect.selectedIndex];
+                if (productOption.value) {
+                    document.getElementById('productNumber').value = productOption.value;
+                }
+            }
+        }
+
+        // Handle product type selection change
+        function handleProductTypeChange() {
+            const selectedProduct = productSelect.value;
+            const selectedProductType = productTypeSelect.value;
+            
+            conditionalSectionA.classList.remove('active');
+            conditionalSectionB.classList.remove('active');
+            
+            if (selectedProductType) {
+                const selectedOption = productTypeSelect.options[productTypeSelect.selectedIndex];
+                const assignedNumber = selectedOption.getAttribute('data-number');
+                if (assignedNumber) {
+                    document.getElementById('productTypeNumber').value = assignedNumber;
+                }
+                
+                selectionSizeGroup.style.display = 'block';
+                
+                if (selectedProduct === 'A') {
+                    conditionalSectionA.classList.add('active');
+                } else if (selectedProduct === 'B') {
+                    conditionalSectionB.classList.add('active');
+                }
+            } else {
+                selectionSizeGroup.style.display = 'none';
+                document.getElementById('productTypeNumber').value = '';
+            }
+        }
+
+        // Handle selection size change
+        function handleSelectionSizeChange() {
+            const selectedSize = selectionSizeSelect.value;
+            
+            if (selectedSize) {
+                const selectedOption = selectionSizeSelect.options[selectionSizeSelect.selectedIndex];
+                const assignedNumber = selectedOption.getAttribute('data-number');
+                if (assignedNumber) {
+                    document.getElementById('selectionSizeNumber').value = assignedNumber;
+                }
+            } else {
+                document.getElementById('selectionSizeNumber').value = '';
+            }
+        }
+
+        // Validate form
+        function validateForm() {
+            let isValid = true;
+            clearErrors();
+            
+            if (!productSelect.value) {
+                showError(productSelect, 'productError', 'Please select a product');
+                isValid = false;
+            }
+            
+            if (productTypeGroup.style.display !== 'none' && !productTypeSelect.value) {
+                showError(productTypeSelect, 'productTypeError', 'Please select a product type');
+                isValid = false;
+            }
+            
+            if (selectionSizeGroup.style.display !== 'none' && !selectionSizeSelect.value) {
+                showError(selectionSizeSelect, 'selectionSizeError', 'Please select a size');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Show error for a field
+        function showError(field, errorId, message) {
+            field.classList.add('error');
+            const errorElement = document.getElementById(errorId);
+            errorElement.textContent = message;
+            errorElement.classList.add('active');
+        }
+
+        // Clear all errors
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(element => {
+                element.classList.remove('active');
+            });
+            
+            const errorFields = document.querySelectorAll('.error');
+            errorFields.forEach(field => {
+                field.classList.remove('error');
+            });
+        }
+
+        // Handle form submission
+        function handleSubmit() {
+            if (!validateForm()) {
+                return;
+            }
+            
+            const formData = {
+                product: {
+                    value: productSelect.options[productSelect.selectedIndex].text,
+                    number: document.getElementById('productNumber').value
+                },
+                productType: {
+                    value: productTypeSelect.options[productTypeSelect.selectedIndex].text,
+                    number: document.getElementById('productTypeNumber').value
+                },
+                selectionSize: {
+                    value: selectionSizeSelect.options[selectionSizeSelect.selectedIndex].text,
+                    number: document.getElementById('selectionSizeNumber').value
+                }
+            };
+            
+            if (productSelect.value === 'A') {
+                formData.materialGrade = {
+                    value: document.getElementById('materialGrade').value ? 
+                           document.getElementById('materialGrade').options[document.getElementById('materialGrade').selectedIndex].text : '',
+                    number: document.getElementById('materialGradeNumber').value
+                };
+                formData.connection = {
+                    value: document.getElementById('connection').value ? 
+                           document.getElementById('connection').options[document.getElementById('connection').selectedIndex].text : '',
+                    number: document.getElementById('connectionNumber').value
+                };
+                formData.productVariation = {
+                    value: document.getElementById('productVariation').value ? 
+                           document.getElementById('productVariation').options[document.getElementById('productVariation').selectedIndex].text : '',
+                    number: document.getElementById('productVariationNumber').value
+                };
+            } else if (productSelect.value === 'B') {
+                formData.productOD = {
+                    value: document.getElementById('productOD').value ? 
+                           document.getElementById('productOD').options[document.getElementById('productOD').selectedIndex].text : '',
+                    number: document.getElementById('productODNumber').value
+                };
+                formData.productVariationB = {
+                    value: document.getElementById('productVariationB').value ? 
+                           document.getElementById('productVariationB').options[document.getElementById('productVariationB').selectedIndex].text : '',
+                    number: document.getElementById('productVariationBNumber').value
+                };
+            }
+            
+            let resultHTML = '<ul>';
+            let numberSequenceArray = [];
+            
+            for (const [key, data] of Object.entries(formData)) {
+                if (data.value && data.value !== '-- Select Product Type --') {
+                    const formattedKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    resultHTML += `<li><strong>${formattedKey}:</strong> ${data.value}`;
+                    
+                    if (data.number) {
+                        resultHTML += ` <span style="color: #e74c3c;">(Number: ${data.number})</span>`;
+                        numberSequenceArray.push(data.number);
+                    }
+                    
+                    resultHTML += `</li>`;
+                }
+            }
+            resultHTML += '</ul>';
+            
+            // Hide the detailed result content and only show the number sequence
+            resultContent.innerHTML = '';
+            
+            // CHANGED: Format the number sequence as requested
+            if (numberSequenceArray.length > 0) {
+                // Replace the first element (product letter) with product letter + "15"
+                // and remove dashes from the rest
+                let formattedSequence = numberSequenceArray[0] + '15';
+                for (let i = 1; i < numberSequenceArray.length; i++) {
+                    formattedSequence += numberSequenceArray[i];
+                }
+                numberSequence.innerHTML = formattedSequence;
+            } else {
+                numberSequence.innerHTML = 'No numbers assigned';
+            }
+            
+            resultDiv.classList.add('active');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Handle form reset
+        function handleReset() {
+            document.getElementById('productForm').reset();
+            productTypeGroup.style.display = 'none';
+            selectionSizeGroup.style.display = 'none';
+            conditionalSectionA.classList.remove('active');
+            conditionalSectionB.classList.remove('active');
+            resultDiv.classList.remove('active');
+            
+            // Clear all number fields
+            const numberInputs = document.querySelectorAll('.number-input');
+            numberInputs.forEach(input => {
+                input.value = '';
+            });
+            
+            clearErrors();
+        }
+        
+        // Render management page with current data
+        function renderManagementPage() {
+            document.getElementById('productAList').innerHTML = '';
+            document.getElementById('productBList').innerHTML = '';
+            document.getElementById('productCList').innerHTML = '';
+            document.getElementById('productDList').innerHTML = '';
+            
+            for (const [productKey, items] of Object.entries(productData.products)) {
+                const productList = document.getElementById(`product${productKey}List`);
+                
+                items.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'card-item';
+                    itemElement.innerHTML = `
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-number">${item.number}</span>
+                        <button class="delete-btn" data-category="products" data-subcategory="${productKey}" data-name="${item.name}">Delete</button>
+                    `;
+                    productList.appendChild(itemElement);
+                });
+            }
+            
+            const sizesList = document.getElementById('sizesList');
+            sizesList.innerHTML = '';
+            productData.sizes.forEach(size => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'card-item';
+                itemElement.innerHTML = `
+                    <span class="item-name">${size.name}</span>
+                    <span class="item-number">${size.number}</span>
+                    <button class="delete-btn" data-category="sizes" data-name="${size.name}">Delete</button>
+                `;
+                sizesList.appendChild(itemElement);
+            });
+            
+            const materialList = document.getElementById('materialList');
+            materialList.innerHTML = '';
+            productData.materials.forEach(material => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'card-item';
+                itemElement.innerHTML = `
+                    <span class="item-name">${material.name}</span>
+                    <span class="item-number">${material.number}</span>
+                    <button class="delete-btn" data-category="materials" data-name="${material.name}">Delete</button>
+                `;
+                materialList.appendChild(itemElement);
+            });
+            
+            const connectionList = document.getElementById('connectionList');
+            connectionList.innerHTML = '';
+            productData.connections.forEach(connection => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'card-item';
+                itemElement.innerHTML = `
+                    <span class="item-name">${connection.name}</span>
+                    <span class="item-number">${connection.number}</span>
+                    <button class="delete-btn" data-category="connections" data-name="${connection.name}">Delete</button>
+                `;
+                connectionList.appendChild(itemElement);
+            });
+            
+            for (const [productKey, variations] of Object.entries(productData.variations)) {
+                const variationList = document.getElementById(`variation${productKey}List`);
+                variationList.innerHTML = '';
+                
+                variations.forEach(variation => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'card-item';
+                    itemElement.innerHTML = `
+                        <span class="item-name">${variation.name}</span>
+                        <span class="item-number">${variation.number}</span>
+                        <button class="delete-btn" data-category="variations" data-subcategory="${productKey}" data-name="${variation.name}">Delete</button>
+                    `;
+                    variationList.appendChild(itemElement);
+                });
+            }
+            
+            const odList = document.getElementById('odList');
+            odList.innerHTML = '';
+            productData.ods.forEach(od => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'card-item';
+                itemElement.innerHTML = `
+                    <span class="item-name">${od.name}</span>
+                    <span class="item-number">${od.number}</span>
+                    <button class="delete-btn" data-category="ods" data-name="${od.name}">Delete</button>
+                `;
+                odList.appendChild(itemElement);
+            });
+        }
+        
+        // Delete item from product data
+        function deleteItem(button) {
+            const category = button.getAttribute('data-category');
+            const subcategory = button.getAttribute('data-subcategory');
+            const itemName = button.getAttribute('data-name');
+            
+            if (category === 'products') {
+                const productIndex = productData.products[subcategory].findIndex(item => item.name === itemName);
+                if (productIndex > -1) {
+                    productData.products[subcategory].splice(productIndex, 1);
+                }
+            } else if (category === 'variations') {
+                const variationIndex = productData.variations[subcategory].findIndex(item => item.name === itemName);
+                if (variationIndex > -1) {
+                    productData.variations[subcategory].splice(variationIndex, 1);
+                }
+            } else {
+                const categoryIndex = productData[category].findIndex(item => item.name === itemName);
+                if (categoryIndex > -1) {
+                    productData[category].splice(categoryIndex, 1);
+                }
+            }
+            
+            saveProductData(productData);
+            button.closest('.card-item').remove();
+            
+            updateProductTypeOptions();
+            updateSizeOptions();
+            updateDynamicDropdowns();
+            
+            showManagementSuccess(`"${itemName}" has been deleted`);
+        }
+        
+        // Add new product item
+        function addNewProduct() {
+            const category = document.getElementById('newProductCategory').value;
+            const name = document.getElementById('newProductName').value.trim();
+            const number = document.getElementById('newProductNumber').value;
+            
+            if (!category || !name || !number) {
+                document.getElementById('addProductError').textContent = 'Please fill in all fields';
+                document.getElementById('addProductError').classList.add('active');
+                return;
+            }
+            
+            if (!/^\d+$/.test(number)) {
+                document.getElementById('addProductError').textContent = 'Number must contain only digits';
+                document.getElementById('addProductError').classList.add('active');
+                return;
+            }
+            
+            if (productData.products[category].some(item => item.name === name)) {
+                document.getElementById('addProductError').textContent = `"${name}" already exists in Product ${category}`;
+                document.getElementById('addProductError').classList.add('active');
+                return;
+            }
+            
+            if (productData.products[category].some(item => item.number === number)) {
+                document.getElementById('addProductError').textContent = `Number "${number}" already exists in Product ${category}`;
+                document.getElementById('addProductError').classList.add('active');
+                return;
+            }
+            
+            productData.products[category].push({ name, number });
+            saveProductData(productData);
+            renderManagementPage();
+            updateProductTypeOptions();
+            
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newProductNumber').value = '';
+            document.getElementById('addProductError').classList.remove('active');
+            showManagementSuccess(`"${name}" has been added to Product ${category}`);
+        }
+        
+        // Add new size
+        function addNewSize() {
+            const name = document.getElementById('newSizeName').value.trim();
+            const number = document.getElementById('newSizeNumber').value;
+            
+            if (!name || !number) {
+                document.getElementById('addSizeError').textContent = 'Please fill in all fields';
+                document.getElementById('addSizeError').classList.add('active');
+                return;
+            }
+            
+            if (!/^\d+$/.test(number)) {
+                document.getElementById('addSizeError').textContent = 'Number must contain only digits';
+                document.getElementById('addSizeError').classList.add('active');
+                return;
+            }
+            
+            if (productData.sizes.some(item => item.name === name)) {
+                document.getElementById('addSizeError').textContent = `"${name}" already exists`;
+                document.getElementById('addSizeError').classList.add('active');
+                return;
+            }
+            
+            if (productData.sizes.some(item => item.number === number)) {
+                document.getElementById('addSizeError').textContent = `Number "${number}" already exists`;
+                document.getElementById('addSizeError').classList.add('active');
+                return;
+            }
+            
+            productData.sizes.push({ name, number });
+            saveProductData(productData);
+            renderManagementPage();
+            updateSizeOptions();
+            
+            document.getElementById('newSizeName').value = '';
+            document.getElementById('newSizeNumber').value = '';
+            document.getElementById('addSizeError').classList.remove('active');
+            showManagementSuccess(`"${name}" has been added to Sizes`);
+        }
+        
+        // Add new material
+        function addNewMaterial() {
+            const name = document.getElementById('newMaterialName').value.trim();
+            const number = document.getElementById('newMaterialNumber').value;
+            
+            if (!name || !number) {
+                document.getElementById('addMaterialError').textContent = 'Please fill in all fields';
+                document.getElementById('addMaterialError').classList.add('active');
+                return;
+            }
+            
+            if (!/^\d+$/.test(number)) {
+                document.getElementById('addMaterialError').textContent = 'Number must contain only digits';
+                document.getElementById('addMaterialError').classList.add('active');
+                return;
+            }
+            
+            if (productData.materials.some(item => item.name === name)) {
+                document.getElementById('addMaterialError').textContent = `"${name}" already exists`;
+                document.getElementById('addMaterialError').classList.add('active');
+                return;
+            }
+            
+            if (productData.materials.some(item => item.number === number)) {
+                document.getElementById('addMaterialError').textContent = `Number "${number}" already exists`;
+                document.getElementById('addMaterialError').classList.add('active');
+                return;
+            }
+            
+            productData.materials.push({ name, number });
+            saveProductData(productData);
+            renderManagementPage();
+            updateDynamicDropdowns();
+            
+            document.getElementById('newMaterialName').value = '';
+            document.getElementById('newMaterialNumber').value = '';
+            document.getElementById('addMaterialError').classList.remove('active');
+            showManagementSuccess(`"${name}" has been added to Materials`);
+        }
+        
+        // Add new connection
+        function addNewConnection() {
+            const name = document.getElementById('newConnectionName').value.trim();
+            const number = document.getElementById('newConnectionNumber').value;
+            
+            if (!name || !number) {
+                document.getElementById('addConnectionError').textContent = 'Please fill in all fields';
+                document.getElementById('addConnectionError').classList.add('active');
+                return;
+            }
+            
+            if (!/^\d+$/.test(number)) {
+                document.getElementById('addConnectionError').textContent = 'Number must contain only digits';
+                document.getElementById('addConnectionError').classList.add('active');
+                return;
+            }
+            
+            if (productData.connections.some(item => item.name === name)) {
+                document.getElementById('addConnectionError').textContent = `"${name}" already exists`;
+                document.getElementById('addConnectionError').classList.add('active');
+                return;
+            }
+            
+            if (productData.connections.some(item => item.number === number)) {
+                document.getElementById('addConnectionError').textContent = `Number "${number}" already exists`;
+                document.getElementById('addConnectionError').classList.add('active');
+                return;
+            }
+            
+            productData.connections.push({ name, number });
+            saveProductData(productData);
+            renderManagementPage();
+            updateDynamicDropdowns();
+            
+            document.getElementById('newConnectionName').value = '';
+            document.getElementById('newConnectionNumber').value = '';
+            document.getElementById('addConnectionError').classList.remove('active');
+            showManagementSuccess(`"${name}" has been added to Connections`);
+        }
+        
+        // Add new variation
+        function addNewVariation() {
+            const category = document.getElementById('newVariationCategory').value;
+            const name = document.getElementById('newVariationName').value.trim();
+            const number = document.getElementById('newVariationNumber').value;
+            
+            if (!category || !name || !number) {
+                document.getElementById('addVariationError').textContent = 'Please fill in all fields';
+                document.getElementById('addVariationError').classList.add('active');
+                return;
+            }
+            
+            if (!/^\d+$/.test(number)) {
+                document.getElementById('addVariationError').textContent = 'Number must contain only digits';
+                document.getElementById('addVariationError').classList.add('active');
+                return;
+            }
+            
+            if (productData.variations[category].some(item => item.name === name)) {
+                document.getElementById('addVariationError').textContent = `"${name}" already exists in Product ${category} variations`;
+                document.getElementById('addVariationError').classList.add('active');
+                return;
+            }
+            
+            if (productData.variations[category].some(item => item.number === number)) {
+                document.getElementById('addVariationError').textContent = `Number "${number}" already exists in Product ${category} variations`;
+                document.getElementById('addVariationError').classList.add('active');
+                return;
+            }
+            
+            productData.variations[category].push({ name, number });
+            saveProductData(productData);
+            renderManagementPage();
+            updateDynamicDropdowns();
+            
+            document.getElementById('newVariationName').value = '';
+            document.getElementById('newVariationNumber').value = '';
+            document.getElementById('addVariationError').classList.remove('active');
+            showManagementSuccess(`"${name}" has been added to Product ${category} variations`);
+        }
+        
+        // Add new OD
+        function addNewOD() {
+            const name = document.getElementById('newODName').value.trim();
+            const number = document.getElementById('newODNumber').value;
+            
+            if (!name || !number) {
+                document.getElementById('addODError').textContent = 'Please fill in all fields';
+                document.getElementById('addODError').classList.add('active');
+                return;
+            }
+            
+            if (!/^\d+$/.test(number)) {
+                document.getElementById('addODError').textContent = 'Number must contain only digits';
+                document.getElementById('addODError').classList.add('active');
+                return;
+            }
+            
+            if (productData.ods.some(item => item.name === name)) {
+                document.getElementById('addODError').textContent = `"${name}" already exists`;
+                document.getElementById('addODError').classList.add('active');
+                return;
+            }
+            
+            if (productData.ods.some(item => item.number === number)) {
+                document.getElementById('addODError').textContent = `Number "${number}" already exists`;
+                document.getElementById('addODError').classList.add('active');
+                return;
+            }
+            
+            productData.ods.push({ name, number });
+            saveProductData(productData);
+            renderManagementPage();
+            updateDynamicDropdowns();
+            
+            document.getElementById('newODName').value = '';
+            document.getElementById('newODNumber').value = '';
+            document.getElementById('addODError').classList.remove('active');
+            showManagementSuccess(`"${name}" has been added to Product ODs`);
+        }
+        
+        // Show success message on management page
+        function showManagementSuccess(message) {
+            managementSuccess.textContent = message;
+            managementSuccess.classList.add('active');
+            
+            setTimeout(() => {
+                managementSuccess.classList.remove('active');
+            }, 3000);
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
